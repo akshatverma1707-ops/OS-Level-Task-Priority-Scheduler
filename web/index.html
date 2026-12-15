@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Scheduler Lab</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <div class="layout">
+        <aside>
+            <div class="brand"><span class="mark">S</span>
+                <div><strong>Scheduler Lab</strong><small>CPU SIMULATION</small></div>
+            </div>
+            <nav><a href="#overview">◈ &nbsp; Overview</a><a href="#processes">▤ &nbsp; Processes</a><a
+                    href="#resources">◇ &nbsp; Resources</a><a href="#activity">◷ &nbsp; Activity</a></nav>
+            <div class="aside-note">DATA STRUCTURES PROJECT<br><span>Priority scheduling & deadlock detection</span>
+            </div>
+        </aside>
+        <main>
+            <header>
+                <div>
+                    <div class="eyebrow">INTERACTIVE SIMULATION <span> / </span> WORKSPACE</div>
+                    <h1>Scheduler overview</h1>
+                    <p>Make a few processes, press Next tick, and watch them work together.</p>
+                </div>
+                <div class="header-actions"><label>Scheduling policy<select id="policy">
+                            <option value="priority">Priority first</option>
+                            <option value="fcfs">First come, first served</option>
+                        </select></label><label>Memory capacity<input id="capacity" type="number" min="1"
+                            max="2147483647" value="1024"></label><label>Execution slots<input id="slots" type="number"
+                            min="1" max="256" value="2"></label><button id="reset" class="outline">Start fresh</button>
+                </div>
+            </header>
+            <section id="overview" class="metrics">
+                <article><span>SIMULATION TIME</span><strong id="clock">0 <small>ticks</small></strong><em
+                        id="active-policy">Virtual clock</em></article>
+                <article><span>RUNNING NOW</span><strong id="running">Idle</strong><em>Processes currently in execution
+                        slots</em></article>
+                <article><span>MEMORY IN USE</span><strong id="memory">0 <small>/ 1024</small></strong>
+                    <div class="bar"><i id="memory-bar"></i></div>
+                </article>
+                <article><span>COMPLETED</span><strong id="completed">0</strong><em id="utilization">0% of ticks had
+                        work</em></article>
+            </section>
+            <div class="welcome"><strong>Try a quick demonstration</strong> 1. Choose 2 execution slots and select Start
+                fresh. 2. Add two processes with different priorities and a burst of 3 ticks. 3. Select Next tick: both
+                run together. Add a third process to see how priority chooses who runs next. Lower numbers have higher
+                priority. Memory is reserved until a process finishes or is terminated.</div>
+            <div class="grid">
+                <section class="panel process-panel" id="processes">
+                    <div class="panel-head">
+                        <div>
+                            <div class="eyebrow">PROCESS MANAGEMENT</div>
+                            <h2>Processes <span class="count" id="count">0</span></h2>
+                        </div>
+                        <div class="controls"><button id="tick" class="primary">▶ &nbsp; Next tick</button><button
+                                id="play" class="outline">Auto play</button></div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>PROCESS</th>
+                                    <th>STATUS</th>
+                                    <th>PRIORITY</th>
+                                    <th>REMAINING</th>
+                                    <th>MEMORY</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rows"></tbody>
+                        </table>
+                        <div class="empty" id="empty">No processes yet.<br><span>Add your first process to start the
+                                simulation.</span></div>
+                    </div>
+                    <div class="hint">A lower priority number goes first. Each process reserves memory until it finishes
+                        or is terminated.</div>
+                    <div class="timeline-heading">EXECUTION TIMELINE <span>each block shows the processes that ran
+                            together during that tick</span></div>
+                    <div id="timeline" class="timeline">Run a tick to see the timeline.</div>
+                </section>
+                <section class="panel add-panel">
+                    <div class="eyebrow">NEW WORKLOAD</div>
+                    <h2>Add a process</h2>
+                    <p>Give it a priority, some memory, and time to finish.</p>
+                    <form id="add-form"><label>Priority <span>0 is highest</span><input name="priority" type="number"
+                                min="0" max="99" value="2" required></label>
+                        <div class="two"><label>Memory <span>units</span><input name="memory" type="number" min="1"
+                                    value="128" required></label><label>CPU burst <span>ticks</span><input name="burst"
+                                    type="number" min="1" max="100000" value="5" required></label></div><label>Parent
+                            PID <span>optional</span><input name="parent" type="number" min="1"
+                                placeholder="None"></label><button class="primary full" type="submit">+ &nbsp; Add
+                            process</button>
+                    </form>
+                </section>
+                <section class="panel resources" id="resources">
+                    <div class="panel-head">
+                        <div>
+                            <div class="eyebrow">DEADLOCK DETECTION</div>
+                            <h2>Resource manager</h2>
+                            <p>Try sharing exclusive resources and see when processes get stuck waiting for each other.
+                            </p>
+                        </div><button id="detect" class="outline">Check for deadlock</button>
+                    </div>
+                    <div id="deadlock" class="notice">Create resources and request them for processes to explore
+                        deadlocks.</div>
+                    <div class="resource-forms">
+                        <form id="resource-form"><label>Resource ID<input name="id" type="number" min="1"
+                                    placeholder="e.g. 1" required></label><button class="outline">Create</button></form>
+                        <form id="request-form"><label>Process PID<input name="pid" type="number" min="1"
+                                    placeholder="PID" required></label><label>Resource ID<input name="id" type="number"
+                                    min="1" placeholder="ID" required></label><button class="outline" name="action"
+                                value="request">Request</button><button class="outline" name="action"
+                                value="release">Release</button></form>
+                    </div>
+                    <div id="resource-list" class="resource-list">No resources created yet.</div>
+                </section>
+                <section class="panel activity" id="activity">
+                    <div class="eyebrow">SIMULATION LOG</div>
+                    <h2>Recent activity</h2>
+                    <p>See what has happened so far.</p>
+                    <div id="events" class="events">Your activity will appear here.</div>
+                </section>
+            </div>
+            <div id="message" role="status" aria-live="polite"></div>
+            <footer>Scheduler Lab <span>·</span> An educational operating system simulation</footer>
+        </main>
+    </div>
+    <script src="/app.js"></script>
+</body>
+
+</html>

@@ -35,3 +35,6 @@ frontend/dist/
 .env
 .env.*
 !.env.example
+
+# Node dependencies
+node_modules/
